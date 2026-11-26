@@ -1,0 +1,118 @@
+$basePath = ''exp-results/{^^.name}/{^^.startTime}.tmp/''
+$desc1 = f.size(of = f.filter(of = ea.f.treeLeafLabels(of = ea.f.genotype()); condition = ea.predicate.isSrConstant()))
+$desc2 = f.size(of = f.filter(of = ea.f.treeLeafLabels(of = ea.f.genotype()); condition = ea.predicate.isSrVariable()))
+$range1 = m.range(min = 1; max = 64)
+$range2 = m.range(min = 1; max = 64)
+$nOfCells = 64
+$nOfBins = 8
+
+ea.experiment(
+  runs = (randomGenerator = (seed = [1:1:5]) * [m.defaultRG()]) *
+    (problem = [
+      ea.p.moToSo(objective = mse; moProblem = ea.p.ur.synthetic(name = "keijzer6"))
+      % ea.p.moToSo(objective = mse; moProblem = ea.p.ur.synthetic(name = "nguyen7"));
+      % ea.p.moToSo(objective = mse; moProblem = ea.p.ur.bundled(name = "concrete"; xScaling = standardization; yScaling = symmetric_min_max));
+      % ea.p.moToSo(objective = mse; moProblem = ea.p.ur.bundled(name = "energy-efficiency"; xScaling = standardization; yScaling = symmetric_min_max))
+    ]) *
+    (solver = (stop = ea.sc.nOfQualityEvaluations(n = 10000)) * [
+      ea.s.mapElites(
+        name = "me-dynamic-tree";
+        mapper = ea.m.srTreeToNurf();
+        representation = ea.r.srTree();
+        descriptors = [$desc1; $desc2];
+        archive = ea.s.me.a.dynamicBinaryTree(
+          range1 = $range1;
+          range2 = $range2;
+          maxNOfPoints = $nOfCells
+        )
+      );
+      ea.s.mapElites(
+        name = "me-voronoi";
+        mapper = ea.m.srTreeToNurf();
+        representation = ea.r.srTree();
+        descriptors = [$desc1; $desc2];
+        archive = ea.s.me.a.voronoi(
+          range1 = $range1;
+          range2 = $range2;
+          nOfPoints = $nOfCells
+        )
+      );
+      ea.s.mapElites(
+        name = "me-dynamic-voronoi";
+        mapper = ea.m.srTreeToNurf();
+        representation = ea.r.srTree();
+        descriptors = [$desc1; $desc2];
+        archive = ea.s.me.a.dynamicVoronoi(
+          range1 = $range1;
+          range2 = $range2;
+          initialNOfPoints = $nOfCells;
+          maxNOfPoints = $nOfCells
+        )
+      );
+      ea.s.mapElites(
+        name = "me-grid";
+        mapper = ea.m.srTreeToNurf();
+        representation = ea.r.srTree();
+        descriptors = [$desc1; $desc2];
+        archive = ea.s.me.a.grid2d(
+          range1 = $range1;
+          range2 = $range2;
+          nOfBins1 = $nOfBins;
+          nOfBins2 = $nOfBins
+        )
+      );
+      ea.s.ga(mapper = ea.m.srTreeToNurf(); representation = ea.r.srTree())
+    ]) * [
+    ea.run()
+  ];
+  listeners = [
+    ea.l.console(
+      eFunctions = [
+        ea.f.size(of = ea.f.genotype(of = ea.f.best()); format = "%3d");
+        f.mapValue(key = mse; of = ea.f.quality(of = ea.f.best()); format = "%6.2f");
+        ea.f.hist(of = f.each(of = ea.f.all(); mapF = f.mapValue(key = mse; of = ea.f.quality())));
+        f.mapValue(key = mse; of = ea.f.validationQuality(); format = "%6.2f");
+        ea.f.archiveCoverage(of = ea.f.meArchive());
+        f.timestamp()
+      ];
+      onlyLast = true
+    );
+
+    % ========= CONVERGENCE PLOTS
+    ea.l.savePlotForExp(
+      path = $basePath + "best-fitness.svg";
+      plot = ea.plot.multi.quality(q = f.mapValue(key = mse));
+      type = svg
+    );
+    ea.l.savePlotForExp(
+      path = $basePath + "best-validation.svg";
+      plot = ea.plot.multi.xyExp(y = f.mapValue(key = mse; of = ea.f.validationQuality()));
+      type = svg
+    );
+
+    % ========= BOX PLOTS
+    ea.l.savePlotForExp(
+      path = $basePath + "final-best-fitness.svg";
+      plot = ea.plot.multi.qualityBoxplot(q = f.mapValue(key = mse));
+      configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+      type = svg
+    );
+    ea.l.savePlotForExp(
+      path = $basePath + "final-best-validation.svg";
+      plot = ea.plot.multi.yBoxplotExp(y = f.mapValue(key = mse; of = ea.f.validationQuality()));
+      configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+      type = svg
+    );
+
+    % ========= ARCHIVE PLOTS
+    ea.l.savePlotForRun(
+      path = $basePath + "{solver.name}/{problem.name}/{randomGenerator.seed}-archive.svg";
+      plot = ea.plot.single.me(
+        q = f.mapValue(key = mse);
+        valueRange = m.range(min = 0; max = 0.5)
+      );
+      kCondition = predicate.matches(f = f.mappableKey(key = "solver.name"); regex = "me.*");
+      type = svg
+    )
+  ]
+)
