@@ -1,11 +1,11 @@
 $basePath = ''exp-results/{^^.name}/{^^.startTime}.tmp/''
 
 % ========= GENERAL PARAMS
-$seeds = [1:1:1]
-$nOfEvals = 1000
+$seeds = [1:1:30]
+$nOfEvals = 10000
 
 % ========= PROBLEM SPECIFIC Q FUNCTION
-$q = f.as(of = f.identity(); name = "zeros.rate"; format = "%5.3f")
+$q = f.as(of = f.identity(); name = "ones.rate"; format = "%5.3f")
 
 % ========= PROBLEM SPECIFIC DESCRIPTORS
 $desc1 = ea.f.bsToUnitDouble(of = ea.f.bsSlice(of = ea.f.genotype(); from = 0.0; to = 0.5))
@@ -14,20 +14,48 @@ $range1 = m.range(min = 0; max = 1)
 $range2 = m.range(min = 0; max = 1)
 $nOfValidationBins = 10
 
+% ========= ARCHIVES PARAMS
+$vInitialNOfPoints = 25
+$maxNOfPoints = 400
+$nOfBins = 20
+
 @import("import/listeners.txt")
+
+$descs = [$desc1; $desc2]
+
+$meEas = (archive = (range1 = $range1) * (range2 = $range2) * [
+  ea.s.me.a.grid2d(nOfBins1 = 5; nOfBins2 = 5);
+  ea.s.me.a.grid2d(nOfBins1 = 7; nOfBins2 = 7);
+  ea.s.me.a.grid2d(nOfBins1 = 10; nOfBins2 = 10);
+  ea.s.me.a.grid2d(nOfBins1 = 15; nOfBins2 = 15);
+  ea.s.me.a.grid2d(nOfBins1 = $nOfBins; nOfBins2 = $nOfBins);
+  ea.s.me.a.voronoi(nOfPoints = 25);
+  ea.s.me.a.voronoi(nOfPoints = 50);
+  ea.s.me.a.voronoi(nOfPoints = 100);
+  ea.s.me.a.voronoi(nOfPoints = 225);
+  ea.s.me.a.voronoi(nOfPoints = $maxNOfPoints);
+  ea.s.me.a.dynamicVoronoi(initialNOfPoints = $vInitialNOfPoints; maxNOfPoints = 25);
+  ea.s.me.a.dynamicVoronoi(initialNOfPoints = $vInitialNOfPoints; maxNOfPoints = 50);
+  ea.s.me.a.dynamicVoronoi(initialNOfPoints = $vInitialNOfPoints; maxNOfPoints = 100);
+  ea.s.me.a.dynamicVoronoi(initialNOfPoints = $vInitialNOfPoints; maxNOfPoints = 225);
+  ea.s.me.a.dynamicVoronoi(initialNOfPoints = $vInitialNOfPoints; maxNOfPoints = $maxNOfPoints);
+  ea.s.me.a.dynamicVoronoi(initialNOfPoints = $vInitialNOfPoints; maxNOfPoints = $maxNOfPoints; type = random);
+  ea.s.me.a.dynamicBinaryTree(maxNOfPoints = 25);
+  ea.s.me.a.dynamicBinaryTree(maxNOfPoints = 50);
+  ea.s.me.a.dynamicBinaryTree(maxNOfPoints = 100);
+  ea.s.me.a.dynamicBinaryTree(maxNOfPoints = 225);
+  ea.s.me.a.dynamicBinaryTree(maxNOfPoints = $maxNOfPoints);
+  ea.s.me.a.dynamicBinaryTree(maxNOfPoints = $maxNOfPoints; type = random)
+]) * [ea.s.mapElites(descriptors = $descs)]
+
+$eas = [ea.s.ga()] + $meEas
 
 ea.experiment(
   runs = (randomGenerator = (seed = $seeds) * [m.defaultRG()])
-  * (problem = ea.p.s.oneMax(p = 1000))
+  * (problem = ea.p.s.oneMax(p = 1000; type = maximize))
   * (solver = (stop = ea.sc.nOfQualityEvaluations(n = $nOfEvals))
   * (representation = ea.r.bitString())
-  * [
-      ea.s.ga();
-      ea.s.mapElites(
-        descriptors = [$desc1; $desc2];
-        archive = ea.s.me.a.voronoi(range1 = $range1; range2 = $range2; nOfPoints = 100)
-      )
-    ])
+  * $eas)
   * [ea.run()];
   listeners = $listeners
 )

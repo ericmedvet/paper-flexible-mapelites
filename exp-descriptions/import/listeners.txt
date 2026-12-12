@@ -1,4 +1,5 @@
 $imgType = svg
+$iQ = f.composition(of = ea.f.quality(); then = $q; name = ''{then.name}'')
 
 $computedArchive = f.as(name = "computed"; of = ea.f.computedArchive(
   of = ea.f.all();
@@ -9,8 +10,8 @@ $computedArchive = f.as(name = "computed"; of = ea.f.computedArchive(
 $listeners = [
   ea.l.console(
     eFunctions = [
-      f.composition(of = ea.f.quality(of = ea.f.best()); then = $q);
-      ea.f.hist(of = f.each(of = ea.f.all(); mapF = f.composition(of = ea.f.quality(); then = $q)));
+      f.composition(of = ea.f.best(); then = $iQ);
+      ea.f.hist(of = f.each(of = ea.f.all(); mapF = $iQ));
       f.timestamp()
     ];
     onlyLast = true
@@ -18,15 +19,76 @@ $listeners = [
 
   % ========= CONVERGENCE PLOTS
   ea.l.savePlotForExp(
-    path = $basePath + "best-fitness.svg";
+    path = $basePath + "progression-best-fitness." + $imgType;
     plot = ea.plot.multi.quality(q = $q);
-    type = svg
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+  ea.l.savePlotForExp(
+    path = $basePath + "progression-comp-qd-score." + $imgType;
+    plot = ea.plot.multi.xyExp(
+      y = ea.f.qdScore(qFunction = $iQ; of = $computedArchive)
+    );
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+  ea.l.savePlotForExp(
+    path = $basePath + "progression-comp-coverage." + $imgType;
+    plot = ea.plot.multi.xyExp(y = ea.f.archiveCoverage(of = $computedArchive));
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+  ea.l.savePlotForExp(
+    path = $basePath + "progression-raw-aqd-score." + $imgType;
+    plot = ea.plot.multi.xyExp(
+      y = ea.f.areaQdScore(qFunction = $iQ; of = ea.f.meArchive())
+    );
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    kCondition = predicate.matches(f = f.mappableKey(key = "solver.name"); regex = "[mt]e.*");
+    type = $imgType
+  );
+  ea.l.savePlotForExp(
+    path = $basePath + "progression-raw-coverage." + $imgType;
+    plot = ea.plot.multi.xyExp(y = ea.f.archiveCoverage(of = ea.f.meArchive()));
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    kCondition = predicate.matches(f = f.mappableKey(key = "solver.name"); regex = "[mt]e.*");
+    type = $imgType
   );
 
   % ========= BOX PLOTS
   ea.l.savePlotForExp(
-    path = $basePath + "final-best-fitness." + $imgType;
+    path = $basePath + "bp-best-fitness-final." + $imgType;
     plot = ea.plot.multi.qualityBoxplot(q = $q);
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+  ea.l.savePlotForExp(
+    path = $basePath + "bp-best-fitness-auc." + $imgType;
+    plot = ea.plot.multi.qualityAucBoxplot(q = $q; normalized = true);
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+  ea.l.savePlotForExp(
+    path = $basePath + "bp-comp-qd-score-final." + $imgType;
+    plot = ea.plot.multi.yBoxplotExp(y = ea.f.qdScore(qFunction = $iQ; of = $computedArchive));
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+  ea.l.savePlotForExp(
+    path = $basePath + "bp-comp-qd-score-auc." + $imgType;
+    plot = ea.plot.multi.aucBoxplotExp(y = ea.f.qdScore(qFunction = $iQ; of = $computedArchive); normalized = true);
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+  ea.l.savePlotForExp(
+    path = $basePath + "bp-comp-coverage-final." + $imgType;
+    plot = ea.plot.multi.yBoxplotExp(y = ea.f.archiveCoverage(of = $computedArchive));
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+  ea.l.savePlotForExp(
+    path = $basePath + "bp-comp-coverage-auc." + $imgType;
+    plot = ea.plot.multi.aucBoxplotExp(y = ea.f.archiveCoverage(of = $computedArchive); normalized = true);
     configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
     type = $imgType
   );
