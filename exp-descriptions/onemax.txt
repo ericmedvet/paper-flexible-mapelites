@@ -1,0 +1,33 @@
+$basePath = ''exp-results/{^^.name}/{^^.startTime}.tmp/''
+
+% ========= GENERAL PARAMS
+$seeds = [1:1:1]
+$nOfEvals = 1000
+
+% ========= PROBLEM SPECIFIC Q FUNCTION
+$q = f.as(of = f.identity(); name = "zeros.rate"; format = "%5.3f")
+
+% ========= PROBLEM SPECIFIC DESCRIPTORS
+$desc1 = ea.f.bsToUnitDouble(of = ea.f.bsSlice(of = ea.f.genotype(); from = 0.0; to = 0.5))
+$desc2 = ea.f.bsToUnitDouble(of = ea.f.bsSlice(of = ea.f.genotype(); from = 0.5; to = 1.0))
+$range1 = m.range(min = 0; max = 1)
+$range2 = m.range(min = 0; max = 1)
+$nOfValidationBins = 10
+
+@import("import/listeners.txt")
+
+ea.experiment(
+  runs = (randomGenerator = (seed = $seeds) * [m.defaultRG()])
+  * (problem = ea.p.s.oneMax(p = 1000))
+  * (solver = (stop = ea.sc.nOfQualityEvaluations(n = $nOfEvals))
+  * (representation = ea.r.bitString())
+  * [
+      ea.s.ga();
+      ea.s.mapElites(
+        descriptors = [$desc1; $desc2];
+        archive = ea.s.me.a.voronoi(range1 = $range1; range2 = $range2; nOfPoints = 100)
+      )
+    ])
+  * [ea.run()];
+  listeners = $listeners
+)

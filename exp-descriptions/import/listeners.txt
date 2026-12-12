@@ -1,0 +1,56 @@
+$imgType = svg
+
+$computedArchive = f.as(name = "computed"; of = ea.f.computedArchive(
+  of = ea.f.all();
+  descriptors = [$desc1; $desc2];
+  archive = ea.s.me.a.grid2d(range1 = $range1; range2 = $range2; nOfBins1 = $nOfValidationBins; nOfBins2 = $nOfValidationBins)
+))
+
+$listeners = [
+  ea.l.console(
+    eFunctions = [
+      f.composition(of = ea.f.quality(of = ea.f.best()); then = $q);
+      ea.f.hist(of = f.each(of = ea.f.all(); mapF = f.composition(of = ea.f.quality(); then = $q)));
+      f.timestamp()
+    ];
+    onlyLast = true
+  );
+
+  % ========= CONVERGENCE PLOTS
+  ea.l.savePlotForExp(
+    path = $basePath + "best-fitness.svg";
+    plot = ea.plot.multi.quality(q = $q);
+    type = svg
+  );
+
+  % ========= BOX PLOTS
+  ea.l.savePlotForExp(
+    path = $basePath + "final-best-fitness." + $imgType;
+    plot = ea.plot.multi.qualityBoxplot(q = $q);
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+
+  % ========= ARCHIVE PLOTS
+  ea.l.savePlotForRun(
+    path = $basePath + "{solver.name}/{problem.name}/archive-{randomGenerator.seed:%03d}." + $imgType;
+    plot = ea.plot.single.me(
+      q = $q;
+      maps = [ea.f.archiveToPolygons(of = $computedArchive)]
+    );
+    kCondition = predicate.matches(f = f.mappableKey(key = "solver.name"); regex = "ga.*");
+    type = $imgType
+  );
+  ea.l.savePlotForRun(
+    path = $basePath + "{solver.name}/{problem.name}/archives-{randomGenerator.seed:%03d}." + $imgType;
+    plot = ea.plot.single.me(
+      q = $q;
+      maps = (of = [
+        ea.f.archiveToPolygons(of = f.as(of = ea.f.meArchive(); name = "raw"));
+        ea.f.archiveToPolygons(of = $computedArchive)
+      ]) * [f.as(name = ''{of.of.name}'')]
+    );
+    kCondition = predicate.matches(f = f.mappableKey(key = "solver.name"); regex = "[mt]e.*");
+    type = $imgType
+  )
+]
