@@ -1,0 +1,51 @@
+$validationListeners = [
+
+  % ========= CONVERGENCE PLOTS
+  ea.l.savePlotAndTsvForExp(
+    path = $basePath + "progression-best-val-q." + $imgType;
+    plot = ea.plot.multi.xyExp(
+      y = f.composition(of = ea.f.best(); then = $iVQ)
+    );
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+  ea.l.savePlotAndTsvForExp(
+    path = $basePath + "progression-comp-val-qd-score." + $imgType;
+    plot = ea.plot.multi.xyExp(
+      y = ea.f.qdScore(qFunction = $iVQ; of = $computedArchive)
+    );
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+
+  % ========= BOX PLOTS
+  ea.l.savePlotAndTsvForExp(
+    path = $basePath + "bp-best-val-q-final." + $imgType;
+    plot = ea.plot.multi.yBoxplotExp(
+      y = f.composition(of = ea.f.best(); then = $iVQ)
+    );
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+  ea.l.savePlotAndTsvForExp(
+    path = $basePath + "bp-best-val-q-auc." + $imgType;
+    plot = ea.plot.multi.aucBoxplotExp(
+      y = f.composition(of = ea.f.best(); then = $iVQ);
+      normalized = true
+    );
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+  ea.l.savePlotAndTsvForExp(
+    path = $basePath + "bp-comp-val-qd-score-final." + $imgType;
+    plot = ea.plot.multi.yBoxplotExp(y = ea.f.qdScore(qFunction = $iVQ; of = $computedArchive));
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  );
+  ea.l.savePlotAndTsvForExp(
+    path = $basePath + "bp-comp-val-qd-score-auc." + $imgType;
+    plot = ea.plot.multi.aucBoxplotExp(y = ea.f.qdScore(qFunction = $iVQ; of = $computedArchive); normalized = true);
+    configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    type = $imgType
+  )
+]

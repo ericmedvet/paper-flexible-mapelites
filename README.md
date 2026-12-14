@@ -13,15 +13,25 @@ It allows you to reproduce the experimental results presented in the paper, incl
 - Git
 - JGEA 2.8.2 (*not yet available in stable version, use the snapshot*)
 
-For the latter, you can obtain the executable artifact `jgea.jar` (the only artifact you need) this way.
-First, clone and build it:
+#### Getting and building JGEA
+You can obtain the executable artifact `jgea.jar` (the only artifact you need) in this way:
 ```bash
-git clone --branch v2.8.2 https://github.com/ericmedvet/jgea.git
+git clone --branch develop https://github.com/ericmedvet/jgea.git
 cd jgea
 mvn clean package -U
 ```
 
-Then, copy the `.jar` in this directory (assuming you put jgea in `../jgea`): 
+### Running the experiments
+For all the commands above, adjust `-nt` (number of threads instantiated for the experiment) and `-nr` (number of concurrent evolutionary runs) based on your settings.
+
+Moreover, possibly change the command to accommodate the location of your `jgea.jar`.
+
+#### OneMax
 ```bash
-cp ../jgea/io.github.ericmedvet.jgea.experimenter/target/jgea.jar .
+java -jar ../jgea.jar \
+  -nt 10 -nr 4 -v \
+  -f exp-descriptions/onemax.txt \
+  --expHeadLines \
+    '$nOfEvals = 10000' \
+    '$seeds = [1:1:10]'
 ```

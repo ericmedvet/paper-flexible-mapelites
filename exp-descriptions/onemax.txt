@@ -1,11 +1,11 @@
 $basePath = ''exp-results/{^^.name}/{^^.startTime}.tmp/''
 
-% ========= GENERAL PARAMS
-$seeds = [1:1:30]
-$nOfEvals = 10000
-
 % ========= PROBLEM SPECIFIC Q FUNCTION
-$q = f.as(of = f.identity(); name = "ones.rate"; format = "%5.3f")
+$q = f.as(
+  of = f.identity();
+  name = "ones.rate";
+  format = "%5.3f"
+)
 
 % ========= PROBLEM SPECIFIC DESCRIPTORS
 $desc1 = ea.f.bsToUnitDouble(of = ea.f.bsSlice(of = ea.f.genotype(); from = 0.0; to = 0.5))

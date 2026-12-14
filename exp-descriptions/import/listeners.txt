@@ -19,7 +19,7 @@ $listeners = [
 
   % ========= CONVERGENCE PLOTS
   ea.l.savePlotAndTsvForExp(
-    path = $basePath + "progression-best-fitness." + $imgType;
+    path = $basePath + "progression-best-q." + $imgType;
     plot = ea.plot.multi.quality(q = $q);
     configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
     type = $imgType
@@ -57,13 +57,13 @@ $listeners = [
 
   % ========= BOX PLOTS
   ea.l.savePlotAndTsvForExp(
-    path = $basePath + "bp-best-fitness-final." + $imgType;
+    path = $basePath + "bp-best-q-final." + $imgType;
     plot = ea.plot.multi.qualityBoxplot(q = $q);
     configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
     type = $imgType
   );
   ea.l.savePlotAndTsvForExp(
-    path = $basePath + "bp-best-fitness-auc." + $imgType;
+    path = $basePath + "bp-best-q-auc." + $imgType;
     plot = ea.plot.multi.qualityAucBoxplot(q = $q; normalized = true);
     configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
     type = $imgType
