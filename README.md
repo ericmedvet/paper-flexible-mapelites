@@ -32,6 +32,26 @@ java -jar ../jgea.jar \
   -nt 10 -nr 4 -v \
   -f exp-descriptions/onemax.txt \
   --expHeadLines \
-    '$nOfEvals = 10000' \
-    '$seeds = [1:1:10]'
+    '$nOfEvals = 1000' \
+    '$seeds = [1:1:3]'
+```
+
+#### Symbolic regression
+```bash
+java -jar ../jgea.jar \
+  -nt 10 -nr 4 -v \
+  -f exp-descriptions/sr.txt \
+  --expHeadLines \
+    '$nOfEvals = 1000' \
+    '$seeds = [1:1:3]'
+```
+
+#### 2D navigation
+```bash
+java -jar ../jgea.jar \
+  -nt 10 -nr 4 -v \
+  -f exp-descriptions/navigation.txt \
+  --expHeadLines \
+    '$nOfEvals = 1000' \
+    '$seeds = [1:1:3]'
 ```
