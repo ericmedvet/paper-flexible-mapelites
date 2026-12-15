@@ -1,0 +1,103 @@
+$basePath = ''exp-results/{^^.name}/{^^.startTime}.tmp/''
+
+% ========= PROBLEM SPECIFIC Q FUNCTION
+$dT = 0.1
+$tRange = m.range(min = 0; max = 30)
+$qName = "dst.reduction"
+$innerQ = ea.f.numExpr(
+  name = $qName;
+  expr = "-(1;÷(+(*(0.75;a);*(0.25;b));√(2)))";
+  args = [
+    ds.e.n.finalD();
+    ds.e.n.avgD()
+  ]
+)
+$q = f.as(
+  of = f.mapValue(key = $qName; of = ea.f.behaviorQuality());
+  name = $qName;
+  format = "%5.3f"
+)
+$arena1 = ds.arena.prepared(
+  name = u_shaped;
+  initialRobotXRange = m.range(min = 0.15; max = 0.15);
+  initialRobotYRange = m.range(min = 0.85; max = 0.85);
+  targetXRange = m.range(min = 0.85; max = 0.85);
+  targetYRange = m.range(min = 0.95; max = 0.95)
+)
+$arena2 = ds.arena.prepared(
+  name = easy_maze;
+  initialRobotXRange = m.range(min = 0.15; max = 0.15);
+  initialRobotYRange = m.range(min = 0.25; max = 0.25);
+  targetXRange = m.range(min = 0.85; max = 0.85);
+  targetYRange = m.range(min = 0.15; max = 0.15)
+)
+$arena3 = ds.arena.prepared(
+  name = snake;
+  initialRobotXRange = m.range(min = 0.1; max = 0.12);
+  initialRobotYRange = m.range(min = 0.1; max = 0.12);
+  targetXRange = m.range(min = 0.9; max = 0.95);
+  targetYRange = m.range(min = 0.9; max = 0.95)
+)
+
+% ========= PROBLEM SPECIFIC DESCRIPTORS
+$desc1 = ds.e.n.x(of = ds.e.n.finalRobotP(of = ea.f.behavior(of = ea.f.quality())))
+$desc2 = ds.e.n.y(of = ds.e.n.finalRobotP(of = ea.f.behavior(of = ea.f.quality())))
+$range1 = m.range(min = 0; max = 1)
+$range2 = m.range(min = 0; max = 1)
+$nOfValidationBins = 10
+
+% ========= ARCHIVES PARAMS
+$vInitialNOfPoints = 25
+$maxNOfPoints = 400
+$nOfBins = 20
+
+@import("import/listeners.txt")
+
+$descs = [$desc1; $desc2]
+
+$meEas = (archive = (range1 = $range1) * (range2 = $range2) * [
+  ea.s.me.a.grid2d(nOfBins1 = $nOfBins; nOfBins2 = $nOfBins);
+  ea.s.me.a.voronoi(nOfPoints = $maxNOfPoints);
+  ea.s.me.a.dynamicVoronoi(initialNOfPoints = $vInitialNOfPoints; maxNOfPoints = $maxNOfPoints);
+  ea.s.me.a.dynamicVoronoi(initialNOfPoints = $vInitialNOfPoints; maxNOfPoints = $maxNOfPoints; type = random);
+  ea.s.me.a.dynamicBinaryTree(maxNOfPoints = $maxNOfPoints);
+  ea.s.me.a.dynamicBinaryTree(maxNOfPoints = $maxNOfPoints; type = random)
+]) * [ea.s.mapElites(descriptors = $descs)]
+
+$eas = [ea.s.ga()] + $meEas
+
+ea.experiment(
+  runs = (randomGenerator = (seed = $seeds) * [m.defaultRG()])
+  * (problem = (simulation = (environment = (arena = [
+    $arena1;
+    $arena2;
+    $arena3
+  ])
+  * [ds.e.navigation()])
+  * [ds.sat.fromEnvironment()])
+  * [
+    ea.p.simToSbbmo(
+      name = ''{simulation.environment.arena.name}'';
+      dT = $dT;
+      tRange = $tRange;
+      toMaxObjectives = [$innerQ]
+    )
+  ])
+  * (solver = (stop = ea.sc.nOfQualityEvaluations(n = $nOfEvals))
+  * (representation = ea.r.doubleString())
+  * (mapper = ea.mapper.dsToParametrized(name = "mlp"; parametrized = ds.num.mlp(innerLayers = [8])))
+  * $eas)
+  * [ea.run()];
+  listeners = $listeners + [
+    ea.l.saveForRun(
+      path = $basePath + "{solver.name}/{problem.name}/best-traj-{randomGenerator.seed:%03d}." + $imgType;
+      of = ea.acc.lastBest();
+      processor = viz.f.toImage(
+        drawer = ds.d.navigation();
+        of = ea.f.behavior(of = ea.f.quality());
+        type = $imgType
+      )
+    )
+  ]
+)
+
