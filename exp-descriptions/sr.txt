@@ -48,6 +48,32 @@ ea.experiment(
   * (mapper = ea.m.srTreeToNurf())
   * $eas)
   * [ea.run()];
-  listeners = $listeners
+  listeners = $listeners + [
+    ea.l.savePlotAndTsvForExp(
+      path = $basePath + "progression-best-val-q." + $imgType;
+      plot = ea.plot.multi.xyExp(
+        y = f.mapValue(key = "r2"; of = ea.f.validationQuality())
+      );
+      configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+      type = $imgType
+    );
+    ea.l.savePlotAndTsvForExp(
+      path = $basePath + "bp-best-val-q-final." + $imgType;
+      plot = ea.plot.multi.yBoxplotExp(
+        y = f.mapValue(key = "r2"; of = ea.f.validationQuality())
+      );
+      configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+      type = $imgType
+    );
+    ea.l.savePlotAndTsvForExp(
+      path = $basePath + "bp-best-val-q-auc." + $imgType;
+      plot = ea.plot.multi.aucBoxplotExp(
+        y = f.mapValue(key = "r2"; of = ea.f.validationQuality());
+        normalized = true
+      );
+      configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+      type = $imgType
+    )
+  ]
 )
 
