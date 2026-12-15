@@ -29,7 +29,7 @@ $arena2 = ds.arena.prepared(
   initialRobotXRange = m.range(min = 0.15; max = 0.15);
   initialRobotYRange = m.range(min = 0.25; max = 0.25);
   targetXRange = m.range(min = 0.85; max = 0.85);
-  targetYRange = m.range(min = 0.15; max = 0.15)
+  targetYRange = m.range(min = 0.90; max = 0.90)
 )
 $arena3 = ds.arena.prepared(
   name = snake;
